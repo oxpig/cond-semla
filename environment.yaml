@@ -1,0 +1,32 @@
+name: cond-semla
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - jupyter
+  - ipykernel
+  - matplotlib
+  - rdkit
+  - openbabel
+  - pytorch
+  - cudatoolkit
+  - pandas
+  - numpy
+  - scipy
+  - scikit-learn
+  - tqdm
+  - pip:
+      - lightning
+      - openbabel-wheel
+      - torchmetrics
+      - wandb
+      - py3dmol
+      - vina
+      - meeko
+      - shepherd-score
+      - posebusters
+      - -e .

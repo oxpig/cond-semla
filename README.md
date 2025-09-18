@@ -1,19 +1,82 @@
-# SemlaFlow - Efficient Molecular Generation with Flow Matching and Semla
+# Interpolation-Based Conditioning of Flow Matching Models for Bioisosteric Ligand Design
 
-This project creates a novel equivariant attention-based message passing architecture, Semla, for molecular design and dynamics tasks. We train a molecular generation model, SemlaFlow, using flow matching with optimal transport to generate realistic 3D molecular structures.
+This work introduces two training-free, inference-time conditioning strategies, Interpolate-Integrate and Replacement Guidance, that provide fine-grained control over a fast E(3)-equivariant flow-matching model for 3D molecular generation. These methods enable several key tasks in ligand-based drug design without costly retraining.
 
-how to use shepherd-score:
-git clone https://github.com/coleygroup/shepherd-score.git
-cd and pip install -e .
-get binary from https://github.com/grimme-lab/xtb/releases/tag/v6.7.1
-tar -xf xtb-6.7.1-version-applicable-to-your-OS
-make xtb executable and add the bin to your $PATH
+This codebase is built upon the original SemlaFlow repository by Irwin et al.
 
-pip install meeko scipy pdb2pqr vina==1.2.5 
-python -m pip install git+https://github.com/Valdes-Tresanco-MS/AutoDockTools_py3
-## New Features
-### Generate Shape Conditioned Molecules
-This feature generates 3D molecular structures that are similar to a seed molecule, based on a pre-trained model.
+### Key Features
+#### Interpolate-Integrate: 
+A seed-guided resampling method for generating molecules with controlled similarity to a reference.
+
+#### Replacement Guidance: 
+A flexible method for bioisosteric fragment merging with user-controlled relaxation.
+
+[//]: # (### Installation)
+
+[//]: # ()
+[//]: # (how to use shepherd-score:)
+
+[//]: # (git clone https://github.com/coleygroup/shepherd-score.git)
+
+[//]: # (cd and pip install -e .)
+
+[//]: # (get binary from https://github.com/grimme-lab/xtb/releases/tag/v6.7.1)
+
+[//]: # (tar -xf xtb-6.7.1-version-applicable-to-your-OS)
+
+[//]: # (make xtb executable and add the bin to your $PATH)
+
+[//]: # ()
+[//]: # (pip install meeko scipy pdb2pqr vina==1.2.5 )
+
+[//]: # (python -m pip install git+https://github.com/Valdes-Tresanco-MS/AutoDockTools_py3)
+
+[//]: # ()
+
+
+## Installation
+
+The provided cond-semla.yml file contains all the necessary Python packages.
+
+Create and activate the conda environment:
+```python
+conda env create -f cond-semla.yml
+conda activate cond-semla
+```
+
+#### Dependencies for the Evaluation Pipeline
+
+To run the full evaluation pipeline as described in the paper, one external dependency must be installed manually. Other key packages for evaluation are already included in the environment file.
+
+1. xTB for ShEPhERD Score (Manual Installation Required)
+The semi-empirical quantum chemistry program xTB is used for geometry relaxation.
+
+    - Download the binary from the official GitHub releases: https://github.com/grimme-lab/xtb/releases
+
+    - Unpack the archive (e.g., tar -xf xtb-version-x.x.x.tar.xz).
+
+    - Make the xtb binary executable and ensure its location is added to your system's $PATH.
+
+2. Docking & Scoring Tools (Included in environment.yml)
+No separate installation is needed for the main evaluation tools. Packages including ShEPhERD Score, AutoDock Vina, Meeko, and PoseBusters are automatically installed when you create the cond-semla environment.
+
+
+## Usage
+This guide explains how to use the code to generate new molecules from your own data, as well as how to reproduce the specific results from our paper.
+
+Workflow for New Data
+The primary workflow is managed through the provided Jupyter notebooks. Follow these steps to use the code with your own fragments or seed molecules.
+
+### Step 1: Prepare the Input File
+The required input is a single .sdf file containing all of your 3D fragments or seed molecules. It is crucial that all molecules in this file are correctly positioned and oriented relative to each other, as this spatial information is used to guide the generation process.
+### Step 2: Convert Data to .smol Format
+Use the notebooks/01_Data_Preparation.ipynb notebook to convert your .sdf file into the model's internal .smol format. This notebook contains all the necessary code to load and process your input data.
+
+### Step 3: Generate New Molecules
+Use the notebooks/02_Molecular_Generation.ipynb notebook to run the generative models on the .smol file you created. In this notebook, you can select which of our two conditioning strategies to use:
+
+
+Interpolate-Integrate: Best for generating analogues with controlled similarity to a single seed molecule.
 
 Parameters:
 - data_path: Path to the dataset folder containing .smol files (e.g., ./geom_data/smol/).
@@ -26,24 +89,19 @@ Parameters:
 - save_dir: Directory where the output will be saved.
 - save_file: File name for the saved results.
 - 
-Example:
-To generate 100 molecules similar to 1000 seed molecules using the test_first_1000.smol dataset:
-
 ```python
-python semlaflow/generate_similar.py \
-  --data_path ./geom_data/smol/ \
+python semlaflow/interpolate_integrate.py \
+  --data_path ./data/NP_analogues_2500/ref_0/sampled_atoms.smol \
   --ckpt_path ./trained_models/geom-drugs/200epochs.ckpt \
   --dataset geom-drugs \
   --n_molecules 1000 \
   --batch_cost 100 \
-  --sigma 0.25 \
+   --sigma 0.25 \
   --denoise_steps 72 \
   --save_dir ./predictions/ \
-  --save_file auto
+  --save_file merged_molecules.sdf
 ```
-
-### Bioisosteric Merges
-This feature merges molecular fragments from a dataset to produce new molecules while preserving structural and geometric properties.
+Replacement Guidance: Best for bioisosteric merging of multiple fragments.
 
 Parameters:
 - data_path: Path to the dataset folder containing .smol files (e.g., ./geom_data/difflinker_data/).
@@ -53,98 +111,30 @@ Parameters:
 - batch_cost: Number of fragments merged for each molecule.
 - save_dir: Directory where the output will be saved.
 - save_file: File name for the merged results (e.g., link_replacement_no_h.sdf).
-
-Example:
-To merge fragments from the fragments_no_h.smol dataset and save the result as merged_molecules.sdf:
-
+- 
 ```python
-python semlaflow/merge.py \
-  --data_path ./geom_data/difflinker_data \
+python semlaflow/replacment_guidance.py \
+  --data_path ./data/NP_analogues_2500/ref_0/sampled_atoms.smol \
   --ckpt_path ./trained_models/geom-drugs/200epochs.ckpt \
   --dataset geom-drugs \
   --n_molecules 1000 \
   --batch_cost 100 \
-  --cond_bonds
   --save_dir ./predictions/ \
   --save_file merged_molecules.sdf
 ```
 
-### Lead Generation from Fragment Screening
-This feature facilitates lead molecule generation from fragment datasets.
+You can configure all necessary parameters, such as the input path, the number of molecules to generate, and method-specific hyperparameters, directly within the notebook.
 
-Prepare the data: Use semlaflow/data/dataset_fragments.py to preprocess the fragments dataset. You can define the number of different samples you want to generate from all the fragment atoms.
+### Step 4: Evaluate Generated Molecules
+Use the notebooks/03_Molecular_Evaluation_Analysis.ipynb and notebooks/04_PoseBusters_Molecular_Evaluation.ipynb notebooks to perform a full evaluation of the molecules you generated. This pipeline runs all the analyses described in the paper, including:
 
+- 3D Similarity Scoring: Using shepherd-score.
 
-Run merging: Execute semlaflow/merge.py to merge the fragments into lead molecules. Use the --no_cond_bonds flag to skip conditional bonds during the process.
-
-## Installation
-
-All of the code was run using a mamba/conda environment. You can of course use a different environment manager; all core requirements (other than cxx-compiler) are contained in the `requirements.txt` file. Using mamba/conda you can recreate the environment as follows:
-1. `mamba create --name equinv python=3.11`
-2. `mamba activate equinv`
-3. `mamba install -c conda-forge cxx-compiler`
-4. `pip install -r requirements.txt`
-
-For developing (and to run the notebooks) you will also need to install the extra requirements:
-5. `pip install -r extra_requirements.txt`
+- Validity Assessment: Using PoseBusters.
 
 
-## Datasets
 
-For ease-of-use we have provided the processed data files in a Google drive [here](https://drive.google.com/drive/folders/1rHi5JzN05bsGRGQUcWRmDu-Ilfoa9EAT?usp=sharing). Copy the folder called `smol` from the QM9 or GEOM drugs folders and point to the `smol` folder when running the scripts. For example, pass `--data_path path/to/data/qm9/smol` to the script you wish to run.
+Reproducing Paper Results
+To make it easy to reproduce the results from our paper, all the pre-processed data for our experiments is already provided in the data/ directory.
+To reproduce our findings, you can skip Step 1 and 2 and directly run the generation and evaluation notebooks (02, 03, and 04) using the datasets we have provided.
 
-
-### Data Prep
-
-We copied the code from MiDi (https://github.com/cvignac/MiDi) to download the QM9 dataset and create the data splits. We provide the code to do this, as well as create the _Smol_ internal dataset representation used for training in the `notebooks/qm9.ipynb` notebook.
-
-For GEOM Drugs we also follow the URLs provided in the MiDi repo. GEOM Drugs is preprocessed using the `preprocess.py` script. GEOM Drugs URLs from MiDi are as follows:
-* train: https://drive.switch.ch/index.php/s/UauSNgSMUPQdZ9v
-* validation: https://drive.switch.ch/index.php/s/YNW5UriYEeVCDnL
-* test: https://drive.switch.ch/index.php/s/GQW9ok7mPInPcIo
-
-
-## Running
-
-Once you have created and activated the environment successfully, you can run the code.
-
-### Scripts
-
-We provide 4 scripts in the repository:
-* `preprocess` - Used for preprocessing larger datasets into the internal representation used by the model for training
-* `train` - Trains a MolFlow model on preprocessed data
-* `evaluate` - Evaluates a trained model and prints the results
-* `predict` - Runs the sampling for a trained model and saves the generated molecules
-
-Each script can be run as follows (where `<script>` is replaced by the script name above without `.py`): `python -m semlaflow.<script> --data_path <path/to/data> <other_args>`
-
-See the bottom of each script for a full list of the arguments available. Default paramaters for those arguments are also given as global declarations at the top of each file. The default arguments in the training script are for GEOM Drugs. To train on QM9 we use a `bond_loss_weight` of 0.5, 2000 `warm_up_steps` and usually 300 `epochs`.
-
-### Models
-
-We also provide pretrained model checkpoints for our headline QM9 and GEOM drugs models [here](https://drive.google.com/drive/folders/1rHi5JzN05bsGRGQUcWRmDu-Ilfoa9EAT?usp=sharing). If you wish to evaluate one of these models pass the checkpoint to the evaluate script. For example `--ckpt_path path/to/models/qm9.ckpt`
-
-### Tests
-
-The tests are quite sparse and only test the core functionality of the util functions used throughout the model and the molecular representations. 
-
-To run all tests `python -m unittest -v tests/*.py`
-
-Specific test modules can also be run individually. Eg. `python -m unittest -v tests.functional`
-
-
-## Contact
-
-If you find a problem with the code feel free to make a PR. If you have questions or other issues with the code you can email me directly -> rossir [at] chalmers [dot] se
-
-
-## Citation
-
-```
-@article{irwin2024efficient,
-  title={Efficient 3D Molecular Generation with Flow Matching and Scale Optimal Transport},
-  author={Irwin, Ross and Tibo, Alessandro and Janet, Jon-Paul and Olsson, Simon},
-  journal={arXiv preprint arXiv:2406.07266},
-  year={2024}
-}
-```

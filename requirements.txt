@@ -1,10 +1,27 @@
-lightning==2.2.1
-rdkit==2023.9.4
-numpy==1.26.2
-scipy==1.11.4
-openbabel-wheel==3.1.1.19
-pandas==2.2.2
+torch
+lightning
+rdkit
+numpy
+scipy
+openbabel-wheel
+pandas
 typing_extensions
 torchmetrics
 wandb
 tqdm
+
+# for notebooks
+matplotlib
+jupyter
+ipykernel
+py3dmol
+
+# for scoring
+shepherd-score
+xtb
+posedbusters
+
+#docking
+vina
+meeko
+
