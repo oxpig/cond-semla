@@ -96,7 +96,7 @@ python semlaflow/interpolate_integrate.py \
   --dataset geom-drugs \
   --n_molecules 1000 \
   --batch_cost 100 \
-   --sigma 0.25 \
+   --sigma 0.1 \
   --denoise_steps 72 \
   --save_dir ./predictions/ \
   --save_file merged_molecules.sdf
