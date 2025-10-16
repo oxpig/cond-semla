@@ -88,7 +88,7 @@ Parameters:
 - denoise_steps: Number of integration steps used by the ODE during sampling.
 - save_dir: Directory where the output will be saved.
 - save_file: File name for the saved results.
-- 
+
 ```python
 python semlaflow/interpolate_integrate.py \
   --data_path ./data/NP_analogues_2500/ref_0/sampled_atoms.smol \
@@ -111,7 +111,7 @@ Parameters:
 - batch_cost: Number of fragments merged for each molecule.
 - save_dir: Directory where the output will be saved.
 - save_file: File name for the merged results (e.g., link_replacement_no_h.sdf).
-- 
+
 ```python
 python semlaflow/replacment_guidance.py \
   --data_path ./data/NP_analogues_2500/ref_0/sampled_atoms.smol \
