@@ -2,8 +2,7 @@
 
 This work introduces two training-free, inference-time conditioning strategies, Interpolate-Integrate and Replacement Guidance, that provide fine-grained control over a fast E(3)-equivariant flow-matching model for 3D molecular generation. These methods enable several key tasks in ligand-based drug design without costly retraining.
 
-This codebase is built upon the original SemlaFlow repository by Irwin et al.
-
+ This codebase is built upon the original [SemlaFlow](https://github.com/rssrwn/semla-flow) repository by Irwin et  al.
 ### Key Features
 #### Interpolate-Integrate: 
 A seed-guided resampling method for generating molecules with controlled similarity to a reference.
@@ -48,7 +47,7 @@ conda activate cond-semla
 
 To run the full evaluation pipeline as described in the paper, one external dependency must be installed manually. Other key packages for evaluation are already included in the environment file.
 
-1. xTB for ShEPhERD Score (Manual Installation Required)
+1. xTB for [ShEPhERD Score](https://github.com/coleygroup/shepherd-score) (Manual Installation Required)
 The semi-empirical quantum chemistry program xTB is used for geometry relaxation.
 
     - Download the binary from the official GitHub releases: https://github.com/grimme-lab/xtb/releases
@@ -61,6 +60,7 @@ The semi-empirical quantum chemistry program xTB is used for geometry relaxation
 No separate installation is needed for the main evaluation tools. Packages including ShEPhERD Score, AutoDock Vina, Meeko, and PoseBusters are automatically installed when you create the cond-semla environment.
 
 
+  
 ## Usage
 This guide explains how to use the code to generate new molecules from your own data, as well as how to reproduce the specific results from our paper.
 
@@ -128,13 +128,15 @@ You can configure all necessary parameters, such as the input path, the number o
 ### Step 4: Evaluate Generated Molecules
 Use the notebooks/03_Molecular_Evaluation_Analysis.ipynb and notebooks/04_PoseBusters_Molecular_Evaluation.ipynb notebooks to perform a full evaluation of the molecules you generated. This pipeline runs all the analyses described in the paper, including:
 
-- 3D Similarity Scoring: Using shepherd-score.
+- 3D Similarity Scoring: Using [ShEPhERD Score](https://github.com/coleygroup/shepherd-score).
 
-- Validity Assessment: Using PoseBusters.
+- Validity Assessment: Using [PoseBusters](https://github.com/maabuu/posebusters).
+
+## Data
+
+The pre-processed input data and all generated molecules from the paper are available on Zenodo: [Zenodo](https://doi.org/10.5281/zenodo.17521477)
+
+Pre-processed data for our experiments is already provided in the `data/` directory. To reproduce the paper results, download the data and directly run the generation and evaluation notebooks (02, 03, and 04) using the provided datasets, skipping Steps 1 and 2. 
 
 
-
-Reproducing Paper Results
-To make it easy to reproduce the results from our paper, all the pre-processed data for our experiments is already provided in the data/ directory.
-To reproduce our findings, you can skip Step 1 and 2 and directly run the generation and evaluation notebooks (02, 03, and 04) using the datasets we have provided.
 
